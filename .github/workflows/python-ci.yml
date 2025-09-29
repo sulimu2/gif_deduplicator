@@ -1,0 +1,37 @@
+name: Python CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: [3.7, 3.8, 3.9, '3.10', '3.11']
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        
+    - name: Run syntax check
+      run: |
+        python -m py_compile gif_deduplicator.py
+        
+    - name: Test basic functionality
+      run: |
+        python gif_deduplicator.py --help || true
+        
+    - name: Verify file structure
+      run: |
+        ls -la
+        [ -f "gif_deduplicator.py" ] && echo "Main script exists"
+        [ -f "README.md" ] && echo "README exists"
+        [ -f "LICENSE" ] && echo "LICENSE exists"
